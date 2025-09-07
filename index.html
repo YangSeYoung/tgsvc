@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인</title>
+    <style>
+        :root {
+            --bg-main: #0d3236;
+            --bg-input: #2E2E2E;
+            --bg-button: #4A4A4A;
+            --bg-button-hover: #5A5A5A;
+            --color-main: #F0F0F0;
+            --color-header: #23b3d9;
+            --border-color: #555;
+            --border-button: #4682B4;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--color-main);
+            font-family: 'Gulim', 'Malgun Gothic', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: #262b2e;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            width: 350px;
+        }
+        h1 {
+            color: var(--color-header);
+            margin-bottom: 30px;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--color-main);
+            font-size: 16pt;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            background-color: var(--bg-button);
+            border: 1px solid var(--border-button);
+            border-radius: 5px;
+            padding: 12px;
+            color: var(--color-main);
+            cursor: pointer;
+            font-size: 16pt;
+        }
+        button:hover {
+            background-color: var(--bg-button-hover);
+        }
+        #error-message {
+            color: #ff6b6b;
+            margin-top: 15px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>고객 관리 프로그램</h1>
+        <input type="password" id="password-input" placeholder="비밀번호">
+        <button id="login-button">로그인</button>
+        <p id="error-message"></p>
+    </div>
+
+    <!-- 비밀번호 설정 파일을 먼저 로드합니다. -->
+    <script src="config.js"></script>
+
+    <script>
+        const passwordInput = document.getElementById('password-input');
+        const loginButton = document.getElementById('login-button');
+        const errorMessage = document.getElementById('error-message');
+
+        function handleLogin() {
+            // config.js에 정의된 비밀번호와 비교
+            if (passwordInput.value === window.APP_CONFIG.password) {
+                window.location.href = 'main.html'; // 성공 시 메인 페이지로 이동
+            } else {
+                errorMessage.textContent = '비밀번호가 일치하지 않습니다.';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        loginButton.addEventListener('click', handleLogin);
+
+        // Enter 키를 눌러도 로그인이 되도록 설정
+        passwordInput.addEventListener('keyup', (event) => {
+            errorMessage.textContent = ''; // 에러 메시지 초기화
+            if (event.key === 'Enter') {
+                handleLogin();
+            }
+        });
+    </script>
+
+</body>
+</html>

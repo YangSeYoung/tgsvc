@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>고객관리</title>
+    <style>
+        /* --- 기본 스타일 및 테마 (SS 람다 함수 변환) --- */
+        :root {
+            --bg-main: #0d3236;
+            --bg-table: #262b2e;
+            --bg-table-alt: #262c2e;
+            --bg-header: #062026;
+            --bg-input: #2E2E2E;
+            --bg-button: #4A4A4A;
+            --bg-button-hover: #5A5A5A;
+            --bg-selected: #104052;
+            --color-main: #F0F0F0;
+            --color-header: #23b3d9;
+            --color-link: #23b3d9;
+            --border-color: #555;
+            --border-button: #4682B4;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--color-main);
+            font: 14pt 'Gulim', 'Malgun Gothic', sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* --- 레이아웃 --- */
+        .layout-v { display: flex; flex-direction: column; gap: 10px; }
+        .layout-h { display: flex; align-items: center; gap: 10px; }
+        .stretch { flex-grow: 1; }
+
+        /* --- 위젯 스타일 --- */
+        label { white-space: nowrap; }
+        button {
+            background-color: var(--bg-button);
+            border: 1px solid var(--border-button);
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: var(--color-main);
+            cursor: pointer;
+            font-size: 14pt;
+        }
+        button:hover { background-color: var(--bg-button-hover); }
+        
+        input[type="text"], .content-editable {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            color: var(--color-main);
+            font-size: 14pt;
+            flex-grow: 1;
+        }
+        .content-editable {
+            min-height: 100px;
+            max-height: 60vh;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .content-editable a { color: var(--color-link); }
+
+        /* --- 테이블 스타일 (QTableView 변환) --- */
+        .table-container { flex-grow: 1; overflow-y: auto; border: 1px solid var(--border-color); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-table);
+            table-layout: fixed; /* 고정 레이아웃 사용 */
+        }
+        th, td {
+            padding: 8px 12px; /* 좌우 패딩 추가 */
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle; /* 텍스트 수직 중앙 정렬 */
+            word-break: break-all; /* 긴 텍스트 줄바꿈 */
+        }
+        th {
+            background-color: var(--bg-header);
+            color: var(--color-header);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        tbody tr:nth-child(even) { background-color: var(--bg-table-alt); }
+        tbody tr:hover { background-color: #3a3f42; }
+        tbody tr.selected { background-color: var(--bg-selected); color: #FFF; }
+        td.center, th.center { text-align: center; }
+
+        /* 명시적인 열 너비 지정 */
+        #customer-table th:nth-child(1) { width: 140px; } /* 접수일자 */
+        #customer-table th:nth-child(2) { width: 160px; } /* 고객명 */
+        #customer-table th:nth-child(3) { width: 35%; }   /* 주소 */
+        #customer-table th:nth-child(4) { width: auto; }  /* 서비스내역 (나머지 공간) */
+
+        #memo-table th:nth-child(1) { width: 140px; } /* 날짜 */
+        #memo-table th:nth-child(2) { width: auto; }  /* 내용 (나머지 공간) */
+        #memo-table th:nth-child(3) { width: 60px; }  /* 연 */
+        #memo-table th:nth-child(4) { width: 60px; }  /* 알 */
+        #memo-table th:nth-child(5) { width: 60px; }  /* 항 */
+
+
+        /* --- 모달 스타일 (QDialog 변환) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: var(--bg-main);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 90%;
+            max-width: 1200px;
+            height: 90%;
+            max-height: 800px;
+        }
+        .modal-header { font-size: 18pt; color: var(--color-header); }
+        .form-layout { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+        .form-layout label { justify-self: end; }
+
+        /* --- 컨텍스트 메뉴 스타일 (QMenu 변환) --- */
+        #context-menu {
+            display: none;
+            position: absolute;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 5px 0;
+            z-index: 2000;
+            min-width: 180px;
+        }
+        #context-menu div {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+        #context-menu div:hover { background-color: var(--bg-button-hover); }
+        #context-menu .separator {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 고객 관리 메인 UI (CMa 클래스) -->
+    <div id="app-container" class="layout-v" style="height: 100%;">
+        <div class="layout-v">
+            <div class="layout-h">
+                <label>🔍통합:</label>
+                <input type="text" id="search-all" placeholder="검색">
+            </div>
+            <div class="layout-h">
+                <label>🗓️ 날짜 검색:</label>
+                <input type="text" id="search-start-date" placeholder="시작일(YYMMDD)">
+                <label>~</label>
+                <input type="text" id="search-end-date" placeholder="종료일(YYMMDD)">
+                <button id="btn-date-search">검색</button>
+            </div>
+        </div>
+        <div class="layout-h">
+            <button id="btn-add-customer">➕새 고객</button>
+            <button id="btn-show-all">📜전체목록</button>
+            <button id="btn-show-recent">🔄️최근30일</button>
+            <div class="stretch"></div>
+            <span id="status-label">준비</span>
+            <div class="stretch"></div>
+            <button id="btn-open-memo">📝메모</button>
+            <button id="btn-backup-customers">🗃️백업</button>
+            <button id="btn-restore-customers">↩️복원</button>
+        </div>
+        <div class="table-container">
+            <table id="customer-table">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 메모 모달 (MD 클래스) -->
+    <div id="memo-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-header">전달사항 목록</h2>
+            <div class="layout-h">
+                <label>🔍검색:</label>
+                <input type="text" id="memo-search" placeholder="날짜/내용">
+                <button id="btn-memo-search">검색</button>
+                <button id="btn-memo-show-all">전체 보기</button>
+            </div>
+            <div class="layout-h">
+                <button id="btn-add-memo">➕새 메모</button>
+                <button id="btn-backup-memos">🗃️백업</button>
+                <button id="btn-restore-memos">↩️복원</button>
+                <div class="stretch"></div>
+                <button id="btn-close-memo">❌ 닫기</button>
+            </div>
+            <div class="table-container">
+                <table id="memo-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 편집/추가 모달 (ED 클래스) -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="edit-modal-title" class="modal-header"></h2>
+            <div id="edit-modal-form" class="form-layout" style="flex-grow: 1;"></div>
+            <div id="edit-modal-checkboxes" class="layout-h" style="display:none;">
+                <input type="checkbox" id="check-yearly"><label for="check-yearly">연</label>
+                <input type="checkbox" id="check-notify"><label for="check-notify">알림</label>
+                <input type="checkbox" id="check-always"><label for="check-always">항상</label>
+            </div>
+            <div class="layout-h">
+                <div class="stretch"></div>
+                <button id="btn-save">💾 저장</button>
+                <button id="btn-cancel">❌ 취소</button>
+                <button id="btn-delete">🗑️ 삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 컨텍스트 메뉴 -->
+    <div id="context-menu"></div>
+
+    <!-- 파일 복원을 위한 숨겨진 input -->
+    <input type="file" id="file-importer" accept=".json, .csv" style="display:none;">
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- 상수 정의 (Python 전역 변수 대응) ---
+    const A = 'addr.csv'; 
+    const M = 'memo.csv'; 
+    const AH = ['접수일자', '고객명', '주소', '서비스내역']; 
+    const MH = ['날짜', '내용', '연', '알', '항']; 
+    const TF_CUSTOMER = [AH[3]]; 
+    const TF_MEMO = [MH[1]];
+    const CHECKBOX_FIELDS = MH.slice(2);
+
+    // --- DOM 요소 캐싱 ---
+    const getEl = (id) => document.getElementById(id);
+    const elements = {
+        customerTable: getEl('customer-table'),
+        memoTable: getEl('memo-table'),
+        searchAll: getEl('search-all'),
+        searchStartDate: getEl('search-start-date'),
+        searchEndDate: getEl('search-end-date'),
+        statusLabel: getEl('status-label'),
+        memoModal: getEl('memo-modal'),
+        editModal: getEl('edit-modal'),
+        editModalTitle: getEl('edit-modal-title'),
+        editModalForm: getEl('edit-modal-form'),
+        editModalCheckboxes: getEl('edit-modal-checkboxes'),
+        fileImporter: getEl('file-importer'),
+        contextMenu: getEl('context-menu'),
+        memoSearchInput: getEl('memo-search')
+    };
+
+    // --- 데이터 저장소 변수 ---
+    let customerData = [];
+    let memoData = [];
+    let displayedCustomers = [];
+    let displayedMemos = [];
+    let currentEditInfo = { type: null, index: -1 };
+    let currentContextMenuInfo = { type: null, index: -1, rowData: null };
+
+    // --- 데이터 관리 (D 클래스 대응) ---
+    const dataManager = {
+        load: (key, headers) => {
+            try {
+                const rawData = localStorage.getItem(key);
+                if (!rawData) return [];
+                const parsedData = JSON.parse(rawData);
+                return parsedData.map(row => {
+                    const newRow = [...row];
+                    while (newRow.length < headers.length) newRow.push(key === M ? 'N' : '');
+                    return newRow.slice(0, headers.length);
+                }).sort((a, b) => b[0].localeCompare(a[0]));
+            } catch (e) {
+                console.error(`Error loading data for ${key}:`, e);
+                return [];
+            }
+        },
+        save: (key, data) => {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.error(`Error saving data for ${key}:`, e);
+                alert('데이터 저장 중 오류가 발생했습니다.');
+            }
+        },
+        exportJson: (filename, data, headers) => {
+            try {
+                const dataAsObjects = data.map(row => {
+                    const obj = {};
+                    headers.forEach((header, i) => {
+                        obj[header] = row[i];
+                    });
+                    return obj;
+                });
+                const jsonContent = JSON.stringify(dataAsObjects, null, 2);
+                const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error exporting JSON:', e);
+                alert('JSON 백업 파일 생성 중 오류가 발생했습니다.');
+            }
+        },
+        _importJson: (file, callback) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data)) throw new Error('JSON is not an array.');
+                    callback(null, data);
+                } catch (err) { callback(err); }
+            };
+            reader.onerror = (e) => callback(e);
+            reader.readAsText(file, 'UTF-8');
+        },
+        _importCsv: (file, expectedHeaders, callback) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const encodingsToTry = ['utf-8', 'euc-kr'];
+                for (const encoding of encodingsToTry) {
+                    try {
+                        let text = new TextDecoder(encoding).decode(e.target.result);
+                        if (text.charCodeAt(0) === 0xFEFF) text = text.substring(1);
+
+                        const rows = text.split(/\r?\n/).filter(row => row.trim() !== '');
+                        if (rows.length === 0) throw new Error('Empty file');
+
+                        const headerFromFile = rows[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+                        if (headerFromFile.length !== expectedHeaders.length || !headerFromFile.every((h, i) => h === expectedHeaders[i])) {
+                            continue;
+                        }
+
+                        const data = rows.slice(1).map(rowStr => {
+                            const regex = /(?:"([^"]*(?:""[^"]*)*)"|([^,]*))(?:,|$)/g;
+                            let values = [];
+                            let match;
+                            while ((match = regex.exec(rowStr))) {
+                                values.push(match[1] ? match[1].replace(/""/g, '"') : (match[2] || ''));
+                            }
+                            while (values.length < expectedHeaders.length) values.push('');
+                            return values.slice(0, expectedHeaders.length);
+                        });
+                        
+                        callback(null, data);
+                        return;
+                    } catch (err) { /* continue to next encoding */ }
+                }
+                callback(new Error('CSV header mismatch or parsing failed for all encodings.'));
+            };
+            reader.onerror = (e) => callback(e);
+            reader.readAsArrayBuffer(file);
+        },
+        importFile: (file, key, expectedHeaders) => {
+            if (!file) return;
+            if (!confirm(`현재 '${key === A ? '고객' : '메모'}' 데이터를 덮어쓰시겠습니까?`)) {
+                elements.fileImporter.value = '';
+                return;
+            }
+
+            const isJson = file.name.toLowerCase().endsWith('.json');
+            
+            if (isJson) {
+                dataManager._importJson(file, (error, dataFromObjects) => {
+                    if (error) {
+                        alert('JSON 복원에 실패했습니다. 파일 형식이 올바르지 않거나 손상되었습니다.');
+                        console.error('JSON Import Error:', error);
+                    } else {
+                        const restoredData = dataFromObjects.map(obj => {
+                            return expectedHeaders.map(header => obj[header] || '');
+                        });
+                        
+                        if (key === A) {
+                            customerData = restoredData;
+                            dataManager.save(A, customerData);
+                            refreshCustomers('all');
+                        } else {
+                            memoData = restoredData;
+                            dataManager.save(M, memoData);
+                            refreshMemos();
+                        }
+                        alert(`'${file.name}' 파일 복원이 완료되었습니다.`);
+                    }
+                    elements.fileImporter.value = '';
+                });
+            } else {
+                dataManager._importCsv(file, expectedHeaders, (error, data) => {
+                    if (error) {
+                        alert(`CSV 복원에 실패했습니다. 파일 형식이 올바르지 않거나 손상되었습니다.`);
+                        console.error('CSV Import Error:', error);
+                    } else {
+                        if (key === A) {
+                            customerData = data;
+                            dataManager.save(A, customerData);
+                            refreshCustomers('all');
+                        } else {
+                            memoData = data;
+                            dataManager.save(M, memoData);
+                            refreshMemos();
+                        }
+                        alert(`'${file.name}' 파일 복원이 완료되었습니다.`);
+                    }
+                    elements.fileImporter.value = '';
+                });
+            }
+        }
+    };
+
+    // --- UI 렌더링 함수 ---
+    const createTableHeader = (table, headers) => {
+        table.querySelector('thead').innerHTML = `<tr>${headers.map(h => 
+            `<th class="${CHECKBOX_FIELDS.includes(h) ? 'center' : ''}">${h}</th>`
+        ).join('')}</tr>`;
+    };
+
+    const renderTable = (tbody, data, headers, type) => {
+        tbody.innerHTML = '';
+        data.forEach((row, rowIndex) => {
+            const tr = document.createElement('tr');
+            tr.dataset.index = rowIndex;
+            tr.dataset.type = type;
+            
+            row.forEach((cell, cellIndex) => {
+                const td = document.createElement('td');
+                const cellData = cell || '';
+
+                if (type === 'memo' && CHECKBOX_FIELDS.includes(headers[cellIndex])) {
+                    td.textContent = String(cellData).toUpperCase() === 'Y' ? '✓' : '';
+                    td.classList.add('center');
+                    td.style.cursor = 'pointer';
+                } else {
+                    const urlRegex = /(https?:\/\/[^\s<>"]+)/g;
+                    const linkedHtml = cellData.replace(urlRegex, `<a href="$1" target="_blank" style="color:var(--color-link);">$1</a>`).replace(/\n/g, '<br>');
+                    td.innerHTML = linkedHtml;
+                }
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    };
+
+    // --- 고객 관리 (CMa 클래스 대응) ---
+    const refreshCustomers = (mode) => {
+        const searchTerm = elements.searchAll.value.trim().toLowerCase();
+        const startDate = elements.searchStartDate.value.trim();
+        const endDate = elements.searchEndDate.value.trim();
+        let statusText = '';
+        
+        let effectiveMode = mode;
+        if (!effectiveMode) {
+            if (searchTerm) {
+                effectiveMode = 'search';
+            } else if (startDate || endDate) {
+                effectiveMode = 'date_range';
+            } else {
+                effectiveMode = 'recent';
+            }
+        }
+
+        if (effectiveMode === 'all' || effectiveMode === 'recent') {
+            elements.searchAll.value = '';
+            elements.searchStartDate.value = '';
+            elements.searchEndDate.value = '';
+        }
+
+        const parseDate = (d) => {
+            if (!d) return null;
+            if (d.length === 4 && /^\d{4}$/.test(d)) d = new Date().getFullYear() + d;
+            let date;
+            try {
+                if (/^\d{6}$/.test(d)) date = new Date(`20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}`);
+                else if (/^\d{8}$/.test(d)) date = new Date(`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`);
+                else date = new Date(d);
+                if (isNaN(date.getTime())) return null;
+                date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+                return date;
+            } catch (e) { return null; }
+        };
+
+        switch (effectiveMode) {
+            case 'all':
+                statusText = '전체 목록';
+                displayedCustomers = [...customerData];
+                break;
+            case 'search':
+                statusText = `'${searchTerm}' 검색`;
+                displayedCustomers = customerData.filter(r => r.some(v => String(v).toLowerCase().includes(searchTerm)));
+                break;
+            case 'date_range':
+                let start = parseDate(startDate);
+                let end = parseDate(endDate) || new Date();
+                if (start > end) [start, end] = [end, start];
+                
+                if (start && end) {
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(23, 59, 59, 999);
+                    statusText = `${start.toISOString().slice(2,10)}~${end.toISOString().slice(2,10)}`;
+                    displayedCustomers = customerData.filter(r => {
+                        try {
+                            const d = new Date(r[0]);
+                            return r[0] && !isNaN(d) && d >= start && d <= end;
+                        } catch { return false; }
+                    });
+                } else {
+                    statusText = "날짜 오류";
+                    displayedCustomers = [];
+                }
+                break;
+            default: // 'recent'
+                statusText = '최근 30일';
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                thirtyDaysAgo.setHours(0, 0, 0, 0);
+                displayedCustomers = customerData.filter(r => {
+                    try {
+                        return r[0] && new Date(r[0]) >= thirtyDaysAgo;
+                    } catch { return false; }
+                });
+        }
+        
+        renderTable(elements.customerTable.querySelector('tbody'), displayedCustomers, AH, 'customer');
+        updateStatus(statusText);
+    };
+
+    const updateStatus = (statusText) => {
+        const count = displayedCustomers.length;
+        const sum = displayedCustomers.reduce((total, row) => {
+            const serviceDetails = row[3] || '';
+            const matches = serviceDetails.match(/(\d+)만/g) || [];
+            const amount = matches.reduce((subtotal, match) => subtotal + parseInt(match) * 10000, 0);
+            return total + amount;
+        }, 0);
+        elements.statusLabel.textContent = `${statusText} | ${count}건 | ${sum.toLocaleString()}원`;
+    };
+
+    const addNewCustomer = async () => {
+        let defaultData = [new Date().toISOString().slice(0, 10), "", "", ""];
+        try {
+            const clipboardText = await navigator.clipboard.readText();
+            const match = clipboardText.trim().match(/^(?<name>[^:\n>]+?)\s*:\s*(?<address>[^>\n:]*?(?:\d|[가-힣])[^>\n:]*?)\s*>\s*(?<details>.*)$/s);
+            if (match && match.groups) {
+                defaultData[1] = match.groups.name.trim();
+                defaultData[2] = match.groups.address.trim();
+                defaultData[3] = match.groups.details.trim();
+            }
+        } catch (err) {
+            console.warn('클립보드 읽기 실패:', err);
+        }
+        openEditModal('customer', -1, defaultData);
+    };
+
+    // --- 메모 관리 (MM 클래스 대응) ---
+    const refreshMemos = () => {
+        const searchTerm = elements.memoSearchInput.value.trim().toLowerCase();
+        displayedMemos = memoData.filter(m => !searchTerm || m.some(c => String(c).toLowerCase().includes(searchTerm)));
+        renderTable(elements.memoTable.querySelector('tbody'), displayedMemos, MH, 'memo');
+    };
+
+    const openMemoModal = () => {
+        elements.memoSearchInput.value = '';
+        refreshMemos();
+        elements.memoModal.style.display = 'flex';
+    };
+
+    const closeMemoModal = () => {
+        elements.memoModal.style.display = 'none';
+    };
+
+    // --- 편집 모달 (ED 클래스 대응) ---
+    const openEditModal = (type, index, defaultData = null) => {
+        currentEditInfo = { type, index };
+        const isNew = index === -1;
+        const data = isNew ? defaultData : (type === 'customer' ? displayedCustomers[index] : displayedMemos[index]);
+        const headers = type === 'customer' ? AH : MH;
+        const textFields = type === 'customer' ? TF_CUSTOMER : TF_MEMO;
+
+        elements.editModalTitle.textContent = `${isNew ? '새 ' : ''}${type === 'customer' ? '고객' : '메모'} ${isNew ? '작성' : '수정'}`;
+        elements.editModalForm.innerHTML = '';
+
+        headers.forEach((h, i) => {
+            if (CHECKBOX_FIELDS.includes(h)) return;
+            const label = document.createElement('label');
+            label.textContent = `${h}:`;
+            
+            let input;
+            const value = data[i] || '';
+            if (textFields.includes(h)) {
+                input = document.createElement('div');
+                input.contentEditable = "true";
+                input.className = "content-editable";
+                input.innerText = value;
+            } else {
+                input = document.createElement('input');
+                input.type = "text";
+                input.value = value;
+            }
+            input.dataset.field = h;
+            elements.editModalForm.appendChild(label);
+            elements.editModalForm.appendChild(input);
+        });
+
+        if (type === 'memo') {
+            elements.editModalCheckboxes.style.display = 'flex';
+            getEl('check-yearly').checked = String(data[2]).toUpperCase() === 'Y';
+            getEl('check-notify').checked = String(data[3]).toUpperCase() === 'Y';
+            getEl('check-always').checked = String(data[4]).toUpperCase() === 'Y';
+        } else {
+            elements.editModalCheckboxes.style.display = 'none';
+        }
+
+        getEl('btn-delete').style.display = isNew ? 'none' : 'inline-block';
+        elements.editModal.style.display = 'flex';
+    };
+    
+    const closeModal = () => elements.editModal.style.display = 'none';
+
+    const saveEdit = () => {
+        const { type, index } = currentEditInfo;
+        const isNew = index === -1;
+        const headers = type === 'customer' ? AH : MH;
+        
+        const newData = headers.map(h => {
+            if (CHECKBOX_FIELDS.includes(h)) {
+                if (h === '연') return getEl('check-yearly').checked ? 'Y' : 'N';
+                if (h === '알') return getEl('check-notify').checked ? 'Y' : 'N';
+                if (h === '항') return getEl('check-always').checked ? 'Y' : 'N';
+            }
+            const input = elements.editModalForm.querySelector(`[data-field="${h}"]`);
+            return input.tagName === 'DIV' ? input.innerText.trim() : input.value.trim();
+        });
+        
+        if (type === 'customer') {
+            if (isNew) {
+                customerData.unshift(newData);
+            } else {
+                const originalData = displayedCustomers[index];
+                const globalIndex = customerData.findIndex(item => JSON.stringify(item) === JSON.stringify(originalData));
+                if (globalIndex !== -1) customerData[globalIndex] = newData;
+            }
+            dataManager.save(A, customerData);
+            refreshCustomers(null);
+        } else {
+            if (isNew) {
+                memoData.unshift(newData);
+            } else {
+                const originalData = displayedMemos[index];
+                const globalIndex = memoData.findIndex(item => JSON.stringify(item) === JSON.stringify(originalData));
+                if (globalIndex !== -1) memoData[globalIndex] = newData;
+            }
+            dataManager.save(M, memoData);
+            refreshMemos();
+        }
+        closeModal();
+    };
+
+    const deleteItem = () => {
+        const { type, index } = currentEditInfo;
+        if (index === -1) return;
+        if (!confirm('정말로 삭제하시겠습니까?')) return;
+
+        if (type === 'customer') {
+            const originalData = displayedCustomers[index];
+            customerData = customerData.filter(item => JSON.stringify(item) !== JSON.stringify(originalData));
+            dataManager.save(A, customerData);
+            refreshCustomers(null);
+        } else {
+            const originalData = displayedMemos[index];
+            memoData = memoData.filter(item => JSON.stringify(item) !== JSON.stringify(originalData));
+            dataManager.save(M, memoData);
+            refreshMemos();
+        }
+        closeModal();
+    };
+
+    // --- 컨텍스트 메뉴 ---
+    const showContextMenu = (e, type, index, rowData) => {
+        e.preventDefault();
+        currentContextMenuInfo = { type, index, rowData };
+        const menu = elements.contextMenu;
+        menu.innerHTML = '';
+
+        if (type === 'customer') {
+            menu.innerHTML = `
+                <div data-action="search-name">이 고객명으로 검색</div>
+                <div data-action="copy-simple">간단 복사</div>
+                ${(rowData[2] || '').match(/\d{2,3}[-\s]?\d{3,4}[-\s]?\d{4}/) ? '<div data-action="copy-phone">전화 복사</div>' : ''}
+                <div class="separator"></div>
+                <div data-action="delete">삭제</div>
+            `;
+        } else {
+            menu.innerHTML = `
+                <div data-action="copy-content">내용 복사</div>
+                <div data-action="delete">삭제</div>
+            `;
+        }
+        
+        menu.style.display = 'block';
+        menu.style.left = `${e.pageX}px`;
+        menu.style.top = `${e.pageY}px`;
+    };
+
+    const hideContextMenu = () => {
+        elements.contextMenu.style.display = 'none';
+    };
+
+    const handleContextMenuAction = async (action) => {
+        const { type, rowData } = currentContextMenuInfo;
+        const textToCopy = (text) => navigator.clipboard.writeText(text).catch(err => console.error('Copy failed', err));
+
+        if (type === 'customer') {
+            switch(action) {
+                case 'search-name':
+                    elements.searchAll.value = rowData[1];
+                    refreshCustomers('search');
+                    break;
+                case 'copy-simple':
+                    textToCopy(`${rowData[1]} : ${rowData[2]} > `);
+                    break;
+                case 'copy-phone':
+                    const phoneMatch = (rowData[2] || '').match(/(\d{2,3}[-\s]?\d{3,4}[-\s]?\d{4})/);
+                    if (phoneMatch) textToCopy(phoneMatch[1]);
+                    break;
+                case 'delete':
+                    if (confirm('1개 항목을 삭제하시겠습니까?')) {
+                        customerData = customerData.filter(item => JSON.stringify(item) !== JSON.stringify(rowData));
+                        dataManager.save(A, customerData);
+                        refreshCustomers(null);
+                    }
+                    break;
+            }
+        } else {
+            switch(action) {
+                case 'copy-content':
+                    textToCopy(rowData[1]);
+                    break;
+                case 'delete':
+                    if (confirm('1개 항목을 삭제하시겠습니까?')) {
+                        memoData = memoData.filter(item => JSON.stringify(item) !== JSON.stringify(rowData));
+                        dataManager.save(M, memoData);
+                        refreshMemos();
+                    }
+                    break;
+            }
+        }
+        hideContextMenu();
+    };
+
+    // --- 시작 시 메모 표시 (show_startup_memos 대응) ---
+    const showStartupMemos = () => {
+        const today = new Date();
+        const todayStr = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+        
+        let memosToShow = memoData.filter(om => {
+            try {
+                const memoDate = new Date(om[0]);
+                if (isNaN(memoDate.getTime())) return false;
+                const isYearly = String(om[2]).toUpperCase() === 'Y' && memoDate.getUTCMonth() === today.getUTCMonth() && memoDate.getUTCDate() === today.getUTCDate();
+                const isNotify = String(om[3]).toUpperCase() === 'Y' && om[0] === todayStr;
+                const isAlways = String(om[4]).toUpperCase() === 'Y';
+                return isYearly || isNotify || isAlways;
+            } catch { return false; }
+        });
+
+        (async () => {
+            for (const memo of memosToShow) {
+                await new Promise(resolve => {
+                    const originalIndex = memoData.findIndex(item => JSON.stringify(item) === JSON.stringify(memo));
+                    if (originalIndex === -1) {
+                        resolve();
+                        return;
+                    }
+                    
+                    const displayedIndex = displayedMemos.findIndex(item => JSON.stringify(item) === JSON.stringify(memo));
+                    openEditModal('memo', displayedIndex, memo);
+                    
+                    getEl('btn-cancel').onclick = () => { closeModal(); resolve(); };
+                    getEl('btn-save').onclick = () => { saveEdit(); resolve(); };
+                    getEl('btn-delete').onclick = () => { 
+                        const currentIndex = memoData.findIndex(item => JSON.stringify(item) === JSON.stringify(memo));
+                        if(currentIndex !== -1) {
+                           currentEditInfo = { type: 'memo', index: currentIndex };
+                           deleteItem();
+                        } else {
+                           closeModal();
+                        }
+                        resolve();
+                    };
+                });
+            }
+        })();
+    };
+
+    // --- 이벤트 리스너 설정 ---
+    const setupEventListeners = () => {
+        getEl('btn-add-customer').onclick = addNewCustomer;
+        getEl('btn-show-all').onclick = () => refreshCustomers('all');
+        getEl('btn-show-recent').onclick = () => refreshCustomers('recent');
+        getEl('btn-open-memo').onclick = openMemoModal;
+        getEl('btn-backup-customers').onclick = () => dataManager.exportJson('addr_backup.json', customerData, AH);
+        getEl('btn-date-search').onclick = () => refreshCustomers('date_range');
+
+        const handleSearchKeyUp = (e) => {
+            if (e.key === 'Enter') {
+                refreshCustomers();
+            }
+        };
+        elements.searchAll.onkeyup = handleSearchKeyUp;
+        elements.searchStartDate.onkeyup = handleSearchKeyUp;
+        elements.searchEndDate.onkeyup = handleSearchKeyUp;
+        
+        elements.searchAll.oninput = () => {
+            if(elements.searchAll.value) { elements.searchStartDate.value = ''; elements.searchEndDate.value = ''; }
+        };
+        [elements.searchStartDate, elements.searchEndDate].forEach(el => el.oninput = () => {
+            if(elements.searchStartDate.value || elements.searchEndDate.value) { elements.searchAll.value = ''; }
+        });
+        
+        getEl('btn-close-memo').onclick = closeMemoModal;
+        getEl('btn-add-memo').onclick = () => openEditModal('memo', -1, [new Date().toISOString().slice(0, 10), "", "N", "Y", "N"]);
+        getEl('btn-backup-memos').onclick = () => dataManager.exportJson('memo_backup.json', memoData, MH);
+        getEl('btn-memo-search').onclick = refreshMemos;
+        
+        getEl('memo-search').onkeyup = (e) => {
+            if (e.key === 'Enter') {
+                refreshMemos();
+            }
+        };
+        getEl('btn-memo-show-all').onclick = () => {
+            elements.memoSearchInput.value = '';
+            refreshMemos();
+        };
+
+        getEl('btn-save').onclick = saveEdit;
+        getEl('btn-cancel').onclick = closeModal;
+        getEl('btn-delete').onclick = deleteItem;
+
+        document.querySelector('#customer-table tbody').ondblclick = (e) => {
+            const row = e.target.closest('tr');
+            if (row) openEditModal('customer', parseInt(row.dataset.index));
+        };
+        document.querySelector('#memo-table tbody').ondblclick = (e) => {
+            const row = e.target.closest('tr');
+            if (row) openEditModal('memo', parseInt(row.dataset.index));
+        };
+        document.querySelector('#memo-table tbody').onclick = (e) => {
+            const cell = e.target.closest('td');
+            if (!cell || cell.querySelector('a')) return;
+            const colIndex = Array.from(cell.parentNode.children).indexOf(cell);
+            if (colIndex >= 2 && colIndex <= 4) {
+                const rowIndex = parseInt(cell.parentNode.dataset.index);
+                const originalData = displayedMemos[rowIndex];
+                const globalIndex = memoData.findIndex(item => JSON.stringify(item) === JSON.stringify(originalData));
+                if (globalIndex !== -1) {
+                    memoData[globalIndex][colIndex] = memoData[globalIndex][colIndex].toUpperCase() === 'Y' ? 'N' : 'Y';
+                    dataManager.save(M, memoData);
+                    refreshMemos();
+                }
+            }
+        };
+
+        document.body.oncontextmenu = (e) => {
+            const row = e.target.closest('tr');
+            if (row && row.dataset.type) {
+                const type = row.dataset.type;
+                const index = parseInt(row.dataset.index);
+                const rowData = type === 'customer' ? displayedCustomers[index] : displayedMemos[index];
+                showContextMenu(e, type, index, rowData);
+            }
+        };
+        document.body.onclick = hideContextMenu;
+        elements.contextMenu.onclick = (e) => {
+            const action = e.target.dataset.action;
+            if (action) handleContextMenuAction(action);
+        };
+        
+        getEl('btn-restore-customers').onclick = () => {
+            elements.fileImporter.onchange = (e) => dataManager.importFile(e.target.files[0], A, AH);
+            elements.fileImporter.click();
+        };
+        getEl('btn-restore-memos').onclick = () => {
+            elements.fileImporter.onchange = (e) => dataManager.importFile(e.target.files[0], M, MH);
+            elements.fileImporter.click();
+        };
+        
+        window.onkeydown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault(); // 브라우저의 기본 ESC 동작 방지
+                if (elements.contextMenu.style.display === 'block') {
+                    hideContextMenu();
+                } else if (elements.editModal.style.display === 'flex') {
+                    closeModal();
+                } else if (elements.memoModal.style.display === 'flex') {
+                    closeMemoModal();
+                }
+            }
+        };
+    };
+
+    // --- 애플리케이션 초기화 ---
+    const initialize = () => {
+        createTableHeader(elements.customerTable, AH);
+        createTableHeader(elements.memoTable, MH);
+        
+        customerData = dataManager.load(A, AH);
+        memoData = dataManager.load(M, MH);
+        
+        setupEventListeners();
+        refreshCustomers('recent');
+        showStartupMemos();
+    };
+
+    initialize();
+});
+</script>
+</body>
+</html>
