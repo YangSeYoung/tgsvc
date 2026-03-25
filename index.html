@@ -2,109 +2,958 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>로그인</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>컴퓨터의 시작</title>
     <style>
+        /* General Styling & Variables */
         :root {
-            --bg-main: #0d3236;
-            --bg-input: #2E2E2E;
-            --bg-button: #4A4A4A;
-            --bg-button-hover: #5A5A5A;
-            --color-main: #F0F0F0;
-            --color-header: #23b3d9;
-            --border-color: #555;
-            --border-button: #4682B4;
+            --bg-color: #1a202c;
+            --surface-color: #2d3748;
+            --surface-hover-color: #4a5568;
+            --text-color: #e2e8f0;
+            --accent-color: #E6E6FA;
+            --link-color: #90cdf4;
+            --link-hover-color: #fafafa;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --menu-item-padding-vertical: 0.2rem;
+            --menu-item-padding-horizontal: 0.5rem;
         }
-        body {
-            background-color: var(--bg-main);
-            color: var(--color-main);
-            font-family: 'Gulim', 'Malgun Gothic', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .login-container {
-            background-color: #262b2e;
-            padding: 40px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            text-align: center;
-            width: 350px;
-        }
-        h1 {
-            color: var(--color-header);
-            margin-bottom: 30px;
-        }
-        input[type="password"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            color: var(--color-main);
-            font-size: 16pt;
+
+        /* CSS Reset */
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        button {
-            width: 100%;
-            background-color: var(--bg-button);
-            border: 1px solid var(--border-button);
+
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 10px;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+            transition: color 0.2s ease-in-out;
+        }
+
+        a:hover {
+            color: var(--link-hover-color);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 3.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            padding: 1rem 0;
+        }
+
+        /* Main Navigation */
+        nav {
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 8rem;
+        }
+
+        .menu, .menu ul {
+            list-style: none;
+        }
+
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* MODIFIED: position:relative applied to ALL li elements */
+        .menu li {
+            position: relative; /* This is the anchor for ALL dropdowns */
+        }
+
+        .menu a {
+            display: block;
+            padding: var(--menu-item-padding-vertical) var(--menu-item-padding-horizontal);
+            white-space: nowrap;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+
+        .menu > li > a {
+            font-weight: 600;
+        }
+
+        .menu .has-submenu > a {
+            color: var(--accent-color);
+        }
+
+        .menu a:hover, .menu li:hover > a {
+            background-color: var(--surface-hover-color);
+            color: var(--link-hover-color);
+            border-radius: 4px;
+        }
+
+        /* Dropdown Menus */
+        .menu ul {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            background-color: var(--surface-color);
+            min-width: 135px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+            border-top: 2px solid var(--accent-color);
+        }
+
+        /* Nested Dropdown Menus (Default: open right) */
+        .menu ul ul {
+            left: 100%;
+            right: auto;
+            top: 0;
+            border-radius: var(--border-radius);
+            border-top: none;
+            border-left: 2px solid var(--accent-color);
+            border-right: none;
+        }
+
+        /* Nested Dropdown Menus (Open to the left) - FIXED */
+        .menu li.open-nested-left > ul {
+            left: auto;
+            right: 100%; /* This now works correctly because the parent li has position:relative */
+            border-left: none;
+            border-right: 2px solid var(--accent-color);
+        }
+
+        .menu li:hover > ul {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            padding: 2rem;
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+        
+        .footer .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .footer .quick-links a {
+            background-color: var(--surface-hover-color);
+            padding: 7px 13px;
             border-radius: 5px;
-            padding: 12px;
-            color: var(--color-main);
-            cursor: pointer;
-            font-size: 16pt;
+            font-size: 1.0rem;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            white-space: nowrap;
         }
-        button:hover {
-            background-color: var(--bg-button-hover);
+
+        .footer .quick-links a:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            transform: translateY(-2px);
         }
-        #error-message {
-            color: #ff6b6b;
-            margin-top: 15px;
-            height: 20px;
+
+        .footer .quick-links .color-1 { background-color: #404a85; } /* Blue */
+        .footer .quick-links .color-2 { background-color: #2f855a; } /* Green */
+        .footer .quick-links .color-3 { background-color: #b7791f; } /* Yellow/Gold */
+        .footer .quick-links .color-4 { background-color: #5c3349; } /* Red */
+        .footer .quick-links .color-5 { background-color: #1a4166; } /* jean */
+        
+        .footer .quick-links .color-1:hover,
+        .footer .quick-links .color-2:hover,
+        .footer .quick-links .color-3:hover {
+            background-color: var(--accent-color);
+        }
+
+        .footer .contact-info {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 960px) {
+            body {
+                padding: 10px;
+                font-size: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .menu {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .menu > li {
+                text-align: left;
+            }
+
+            .menu a:hover, .menu li:hover > a {
+                border-radius: 0;
+            }
+            
+            .menu ul {
+                position: static;
+                display: none;
+                width: 100%;
+                box-shadow: none;
+                border-top: none;
+                border-left: none;
+                background-color: #384256;
+                padding-left: 20px;
+                min-width: unset;
+            }
+
+            .menu ul ul {
+               padding-left: 20px;
+               background-color: #45516b;
+               left: auto;
+               right: auto;
+               border-right: none;
+            }
+
+            .menu li:hover > ul {
+                display: block;
+            }
+
+            .footer {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="login-container">
-        <h1>고객 관리 프로그램</h1>
-        <input type="password" id="password-input" placeholder="비밀번호">
-        <button id="login-button">로그인</button>
-        <p id="error-message"></p>
+    <header class="header">
+        <h1>컴퓨터의 시작</h1>
+    </header>
+
+    <nav>
+        <ul class="menu">
+            <li class="has-submenu"><a href="#">사무실</a>
+                <ul>
+                    <li><a href="http://www.trigem.co.kr/">TG삼보컴퓨터</a></li>
+                    <li class="has-submenu"><a href="#">TG업무</a>
+                        <ul>
+                            <li><a href="https://hometax.go.kr/">e세로</a></li>
+                            <li><a href="http://www.nts.go.kr/">국세청</a></li>
+                            <li><a href="http://www.hometax.go.kr/">홈텍스</a></li>
+                            <li><a href="http://www.taxsave.go.kr/">현금영수증</a></li>
+                            <li><a href="http://www.giro.or.kr/">인터넷지로</a></li>
+                            <li><a href="http://www.trigem.co.kr/customer/m1_sub_driver_down.jsp">TG-드라이버</a></li>
+                            <li><a href="http://www.tgb2b.com/">TG-B2B</a></li>
+                            <li><a href="http://shop.k2s.co.kr/">TG-리퍼몰</a></li>
+                            <li><a href="http://cafe.naver.com/danasystem/">다나컴퓨터</a></li>
+                            <li><a href="http://www.notebookscreen.co.kr/">노트북스크린</a></li>
+                            <li><a href="http://www.yjcnc.co.kr/">영진백부장LCD도매</a></li>
+                            <li><a href="http://www.laptopscreen.com/">액정스펙확인(eng)</a></li>
+                            <li><a href="http://211.221.219.148/login.htm">벤처빌주차관리</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">검색</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">검색엔진</a>
+                        <ul>
+                            <li><a href="https://www.naver.com/">네이버</a></li>
+                            <li><a href="https://www.daum.net/">다음</a></li>
+                            <li><a href="https://www.google.com/">구글</a></li>
+                            <li><a href="https://twitter.com/">트위터</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">지도검색</a>
+                        <ul>
+                            <li><a href="http://maps.google.com/maps">구글맵</a></li>
+                            <li><a href="https://www.maptopia.com/">맵토피아</a></li>
+                            <li><a href="https://local.daum.net/">다음지도</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">토랜트검색</a>
+                        <ul>
+                            <li><a href="https://kr.bt4g.org/">BT4G</a></li>
+                            <li><a href="https://torrentqq228.com/">토렌트QQ</a></li>
+                            <li><a href="https://archive.org/">아카이브</a></li>
+                            <li><a href="https://ko.taiwebs.com/">타이웹</a></li>
+                            <li><a href="https://www.pirateproxy-bay.com/">Pirate-BAY</a></li>
+                            <li><a href="https://www.torrentmac.net/">Mac-UtiL</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">학습</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">초등영어</a>
+                        <ul>
+                            <li><a href="http://www.jamsune.com/">잠수네</a></li>
+                            <li><a href="http://www.suksuk.co.kr/">쑥쑥닷컴</a></li>
+                            <li><a href="http://www.dialog.co.kr/KIZ/index.php">애플리스</a></li>
+                            <li><a href="http://www.educakorea.co.kr/">에듀카코리아</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">인터넷강의</a>
+                        <ul>
+                            <li><a href="http://www.megastudy.net/">메가스터디</a></li>
+                            <li><a href="http://www.ebsi.co.kr/">EBS인터넷수능</a></li>
+                            <li><a href="http://www.etoos.com/">이투스</a></li>
+                            <li><a href="http://www.skyedu.com/">스카이에듀</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">서점</a>
+                        <ul>
+                            <li><a href="http://www.kidsbooksejong.com/">키즈북세종</a></li>
+                            <li><a href="http://www.halfpricebook.co.kr/">하프라이스북</a></li>
+                            <li><a href="http://www.sjbooks.co.kr/">세종문고</a></li>
+                            <li><a href="http://www.kyobobook.co.kr/">교보문고</a></li>
+                            <li><a href="http://www.yes24.com/">예스24</a></li>
+                            <li><a href="http://www.ypbooks.co.kr/">영풍문고</a></li>
+                            <li><a href="http://www.noranbook.net/">노란북</a></li>
+                            <li><a href="http://www.suksuk.co.kr/">쑥쑥닷컴</a></li>
+                            <li><a href="http://www.bookscan.co.kr/">북스캔</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">도서관</a>
+                        <ul>
+                            <li><a href="http://bd.snlib.net/">분당도서관</a></li>
+                            <li><a href="http://gm.snlib.net/">구미도서관</a></li>
+                            <li><a href="http://www.tenten21.or.kr/">청소년수련관</a></li>
+                            <li><a href="http://www.snlib.or.kr/">성남도서관</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">전자</a>
+                        <ul>
+                            <li><a href="https://www.tinkercad.com/">팅커캐드</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">컴퓨터</a>
+                        <ul>
+                            <li><a href="http://www.sqler.com/">SQLER</a></li>
+                            <li><a href="http://cafe.naver.com/mssqlmania">SQL매니아</a></li>
+                            <li><a href="http://trigem.springnote.com/pages/3348919">PHP_MyADMiN</a></li>
+                            <li><a href="http://www.happycgi.com/">해피CGi</a></li>
+                            <li><a href="http://two-man.co.kr/">투맨</a></li>
+                            <li><a href="http://hapdong.tistory.com/">포토샵</a></li>
+                            <li><a href="http://www.mollayo.co.kr/">몰라요</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.cspeee.co.kr/">전자기술사이버학원</a></li>
+                    <li><a href="http://www.hiragana.jp/">후리가나</a></li>
+                    <li><a href="http://translate.google.co.kr/">구글번역</a></li>
+                    <li><a href="http://www.dispia.com/">디스피아</a></li>
+                    <li><a href="https://stackoverflow.com/">스텍오버플로우</a></li>
+                    <li><a href="https://wikidocs.net/book/1">점프투파이썬</a></li>
+                    <li><a href="https://www.codeproject.com/">코드프로젝트</a></li>
+                    <li><a href="http://elderlykims.tistory.com/">킴영감오토핫키</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">금융</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">은행</a>
+                        <ul>
+                            <li><a href="https://obank.kbstar.com/">KB국민</a></li>
+                            <li><a href="http://banking.nonghyup.com/">농협</a></li>
+                            <li><a href="https://www.wooribank.com/">우리</a></li>
+                            <li><a href="http://www.hanabank.com/">하나</a></li>
+                            <li><a href="http://www.shinhan.com/">신한</a></li>
+                            <li><a href="http://www.ibk.co.kr/">기업</a></li>
+                            <li><a href="http://www.epostbank.go.kr/">우체국</a></li>
+                            <li><a href="http://www.hsbc.co.kr">HSBC</a></li>
+                            <li><a href="http://www.citibank.co.kr/">시티</a></li>
+                            <li><a href="http://www.keb.co.kr/">외환</a></li>
+                            <li><a href="http://www.standardchartered.co.kr/">스탠다드차타드</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">증권</a>
+                        <ul>
+                            <li><a href="http://www.samsungfn.com/">삼성</a></li>
+                            <li><a href="http://www.kiwoom.com/">키움</a></li>
+                            <li><a href="http://www.youfirst.co.kr/">현대</a></li>
+                            <li><a href="http://www.smartmiraeasset.com/">미래에셋</a></li>
+                            <li><a href="http://www.iprovest.com/">교보</a></li>
+                            <li><a href="http://www.daishin.co.kr/">대신</a></li>
+                            <li><a href="http://www.bestez.com/">대우</a></li>
+                            <li><a href="http://www.dongbuhappy.com/">동부</a></li>
+                            <li><a href="http://www.goodi.com/">신한</a></li>
+                            <li><a href="http://www.myasset.com/">동양</a></li>
+                            <li><a href="http://www.ligstock.com/">LIG</a></li>
+                            <li><a href="http://www.wooriwm.com/">우리투자</a></li>
+                            <li><a href="http://www.eugenefn.com/">유진</a></li>
+                            <li><a href="http://www.truefriend.com/">한국투자</a></li>
+                            <li><a href="http://www.hanaib.com/">하나대투</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">카드</a>
+                        <ul>
+                            <li><a href="http://www.kbcard.com/">국민</a></li>
+                            <li><a href="http://www.bccard.com/">BC</a></li>
+                            <li><a href="http://www.hyundaicard.com/">현대</a></li>
+                            <li><a href="http://www.shinhancard.com/">신한</a></li>
+                            <li><a href="http://www.samsungcard.co.kr/">삼성</a></li>
+                            <li><a href="http://www.lottecard.co.kr/">롯데</a></li>
+                            <li><a href="http://www.wooribank.com/">우리</a></li>
+                            <li><a href="http://www.citibank.co.kr/card/">시티</a></li>
+                            <li><a href="http://www.yescard.co.kr/">외환</a></li>
+                            <li><a href="http://www.visakorea.com/">비자</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.kings.co.kr/k/">키보드보안</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">미디어</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">방송사</a>
+                        <ul>
+                            <li><a href="http://www.imbc.com/">MBC</a></li>
+                            <li><a href="http://www.kbs.co.kr/">KBS</a></li>
+                            <li><a href="http://www.sbs.co.kr/">SBS</a></li>
+                            <li><a href="http://www.ebs.co.kr/">EBS</a></li>
+                            <li><a href="http://www.ytn.co.kr/">YTN</a></li>
+                            <li><a href="http://www.itvfm.co.kr/">경인방송</a></li>
+                            <li><a href="http://www.kfm.co.kr/">경기방송</a></li>
+                            <li><a href="http://www.onfree.tv/DNL/file/">모든TV-onfree</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">신문사</a>
+                        <ul>
+                            <li><a href="http://www.chosun.com/">조선일보</a></li>
+                            <li><a href="http://www.joins.com/">중앙일보</a></li>
+                            <li><a href="http://www.donga.com/">동아일보</a></li>
+                            <li><a href="http://www.hankooki.com/">한국일보</a></li>
+                            <li><a href="http://www.hani.co.kr/">한겨레</a></li>
+                            <li><a href="http://www.khan.co.kr/">경향신문</a></li>
+                            <li><a href="http://www.kukinews.com/">국민일보</a></li>
+                            <li><a href="http://www.munhwa.com/">문화일보</a></li>
+                            <li><a href="http://www.mk.co.kr/">매일경제</a></li>
+                            <li><a href="http://www.hankyung.com/">한국경제</a></li>
+                            <li><a href="http://www.yonhapnews.co.kr/">연합뉴스</a></li>
+                            <li><a href="http://www.etnews.co.kr/">전자신문</a></li>
+                            <li><a href="http://www.sportsseoul.com/">스포츠서울</a></li>
+                            <li><a href="http://sports.chosun.com/">스포츠조선</a></li>
+                            <li><a href="http://stoo.asiae.co.kr/">스포츠투데이</a></li>
+                            <li><a href="http://isplus.joinsmsn.com/">일간스포츠</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">인터넷언론</a>
+                        <ul>
+                            <li><a href="http://agora.media.daum.net">아고라</a></li>
+                            <li><a href="http://www.ohmynews.com/">오마이뉴스</a></li>
+                            <li><a href="http://www.seoprise.com/">서프라이즈</a></li>
+                            <li><a href="http://www.mediamob.co.kr/">미디어몹</a></li>
+                            <li><a href="http://www.ddanzi.com">딴지일보</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">동영상</a>
+                        <ul>
+                            <li><a href="https://www.youtube.com/">유튜브</a></li>
+                            <li><a href="http://www.afreeca.com/">아프리카TV</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">음악</a>
+                        <ul>
+                            <li><a href="http://www.bugs.co.kr/">벅스</a></li>
+                            <li><a href="http://www.mukulcast.com/">뮤클캐스트</a></li>
+                            <li><a href="http://www.inlive.co.kr/">인라이브</a></li>
+                            <li><a href="http://www.soribada.com/">소리바다</a></li>
+                            <li><a href="https://moov.hk/">MOOV유료음악을무료로</a></li>
+                            <li><a href="http://www.melon.com/">멜론</a></li>
+                            <li><a href="http://www.ollehmusic.com/">올레</a></li>
+                            <li><a href="http://www.mp3ye.eu/">MP3서치</a></li>
+                            <li><a href="http://kinghadn.tistory.com/359">무료200곡 감상</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://moviefan.kr/">무비팬</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">잡지</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">과학</a>
+                        <ul>
+                            <li><a href="http://www.scienceall.com/">사이언스올</a></li>
+                            <li><a href="http://science.dongascience.com/">과학동아</a></li>
+                            <li><a href="http://www.tamguschool.co.kr/">탐구스쿨</a></li>
+                            <li><a href="http://www.nature.com/">네이쳐</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">컴퓨터</a>
+                        <ul>
+                            <li><a href="http://www.ilovepc.co.kr/">PC사랑</a></li>
+                            <li><a href="http://www.pc-line.co.kr/">PC라인</a></li>
+                            <li><a href="http://www.imaso.co.kr/">마이크로소프트웨어</a></li>
+                            <li><a href="http://www.notegear.com/">노트기어</a></li>
+                            <li><a href="http://www.pcworld.com/">PC월드</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">게임</a>
+                        <ul>
+                            <li><a href="http://www.gamemeca.com/">게임메카</a></li>
+                            <li><a href="http://www.gamespot.co.kr/">게임스팟</a></li>
+                            <li><a href="http://game.mk.co.kr/">MK게임</a></li>
+                            <li><a href="http://www.ongamenet.com">온게임넷</a></li>
+                            <li><a href="http://www.gameabout.com/">게임어바웃</a></li>
+                            <li><a href="http://www.gamenote.com/">게임노트</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">여성</a>
+                        <ul>
+                            <li><a href="http://www.style.co.kr/vogue/">보그</a></li>
+                            <li><a href="http://www.elle.co.kr/">엘르</a></li>
+                            <li><a href="http://cosmopolitan.joinsmsn.com/">코스모폴리탄</a></li>
+                            <li><a href="http://www.thesingle.co.kr/">싱글즈</a></li>
+                            <li><a href="http://www.style.co.kr/allure/">얼루어</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">요리</a>
+                        <ul>
+                            <li><a href="http://www.menupan.com/">요리판</a></li>
+                            <li><a href="http://www.82cook.com/">82쿡</a></li>
+                            <li><a href="http://namool.com/">나물이네</a></li>
+                            <li><a href="http://kitchen.naver.com/">네이버키친</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">자동차</a>
+                        <ul>
+                            <li><a href="http://www.bobaedream.co.kr/">보배드림</a></li>
+                            <li><a href="http://www.topgearkorea.com/">탑기어</a></li>
+                            <li><a href="http://www.automagazine.co.kr/">오토매거진</a></li>
+                            <li><a href="http://www.motortrend.com/">모터트렌드</a></li>
+                            <li><a href="http://carnmodel.com/">카&모델</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.time.com/time/">타임</a></li>
+                    <li><a href="http://www.cine21.com/">씨네21</a></li>
+                    <li><a href="http://www.nationalgeographic.com/">네셔널지오그래픽</a></li>
+                    <li><a href="http://www.poemlove.co.kr/index.php">시사랑</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">정보</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">경제정보</a>
+                        <ul>
+                            <li><a href="https://kbland.kr/">아파트시세</a></li>
+                            <li><a href="https://kbland.kr/c/4654?ctype=01&xy=37.3390469,127.1147062,17">우리아파트시세</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">소셜커머스</a>
+                        <ul>
+                            <li><a href="http://www.coupang.com/">쿠팡</a></li>
+                            <li><a href="http://www.ticketmonster.co.kr/">티몬</a></li>
+                            <li><a href="http://www.wemakeprice.com/">위메프</a></li>
+                            <li><a href="http://www.groupon.kr/">그루폰</a></li>
+                            <li><a href="http://www.couponchart.co.kr/">쿠폰챠트</a></li>
+                            <li><a href="http://www.ppomppu.co.kr/zboard/zboard.php?id=ppomppu">뽐뿌게시판</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.kma.go.kr/">날씨</a></li>
+                    <li><a href="https://calendar.naver.com/">달력</a></li>
+                    <li><a href="http://211.43.210.44/tvguide/">TV편성표</a></li>
+                    <li><a href="https://schedule.kbs.co.kr/">KBS편성표</a></li>
+                    <li><a href="https://www.sbs.co.kr/schedule/index.html?div=gnb_pc">SBS편성표</a></li>
+                    <li><a href="http://schedule.imbc.com/">MBC편성표</a></li>
+                    <li><a href="http://www.gabia.com/">가비아도메인</a></li>
+                    <li><a href="https://my.noip.com/">DDNS-noip</a></li>
+                    <li><a href="http://ed2k.2x4u.de/list.html">당나귀서버정보</a></li>
+                    <li><a href="http://whoisfast.com/">수영기록검색</a></li>
+                    <li><a href="https://www.extoll.co.kr/main.do">하이패스미납</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">쇼핑</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">컴퓨터</a>
+                        <ul>
+                            <li><a href="http://pc.danawa.com/">다나와</a></li>
+                            <li><a href="http://dmall.danawa.com/sale/saleListMenu.php">다나와장터</a></li>
+                            <li><a href="http://cafe.naver.com/joonggonara?iframe_url=/ArticleList.nhn%3Fsearch.clubid=10050146%26search.menuid=385%26search.boardtype=L">중고나라</a></li>
+                            <li><a href="https://www.daangn.com/">당근마켓</a></li>
+                            <li><a href="http://m.bunjang.co.kr/">번개장터</a></li>
+                            <li><a href="https://www.coitcom.co.kr/">코잇컴</a></li>
+                            <li><a href="http://www.compuzone.co.kr/">컴퓨존</a></li>
+                            <li><a href="http://www.itenjoy.co.kr/">아이티엔조이</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">인터넷몰</a>
+                        <ul>
+                            <li><a href="http://www.auction.co.kr/">옥션</a></li>
+                            <li><a href="http://corners.auction.co.kr/corner/UsedMarket.aspx">옥션중고장터</a></li>
+                            <li><a href="http://www.gmarket.co.kr/">G마켓</a></li>
+                            <li><a href="http://www.g9.co.kr/">G9쇼핑</a></li>
+                            <li><a href="http://www.interpark.com/">인터파크</a></li>
+                            <li><a href="http://www.11st.co.kr">11번가</a></li>
+                            <li><a href="https://shopping.naver.com/">네이버쇼핑</a></li>
+                            <li><a href="http://www.gsisuper.com/">GS-i슈퍼</a></li>
+                            <li><a href="http://www.wassada.com/">와싸다</a></li>
+                            <li><a href="http://vt-cosmetic.com/">반트VT코스메틱</a></li>
+                            <li><a href="https://www.amazon.com/">아마존</a></li>
+                            <li><a href="https://ko.aliexpress.com/">알리익스프레스</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">전자부품</a>
+                        <ul>
+                            <li><a href="http://www.samwhatech.co.kr/">삼화콘덴서</a></li>
+                            <li><a href="http://happyphony.com/">해피콘덴서</a></li>
+                            <li><a href="http://www.devicemart.co.kr/">디바이스마트</a></li>
+                            <li><a href="https://www.icbanq.com/">아이씨뱅크</a></li>
+                            <li><a href="http://www.hit100.co.kr/">아이씨샵</a></li>
+                            <li><a href="http://ds-parts.co.kr/">동신전자</a></li>
+                            <li><a href="http://www.ic114.com/">ic114</a></li>
+                            <li><a href="http://www.leocom.kr/">레오콤</a></li>
+                            <li><a href="http://artrobot.co.kr/">아트로봇</a></li>
+                            <li><a href="http://minishop.gmarket.co.kr/mumcmumc">메이크업마이카</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">홈쇼핑</a>
+                        <ul>
+                            <li><a href="http://www.cjmall.com/">CJ오쇼핑</a></li>
+                            <li><a href="http://with.gsshop.com/">GS홈쇼핑</a></li>
+                            <li><a href="http://www.hyundaihmall.com/">현대홈쇼핑</a></li>
+                            <li><a href="http://www.nsmall.com/">NS홈쇼핑</a></li>
+                            <li><a href="http://www.lotteimall.com/">롯데홈쇼핑</a></li>
+                            <li><a href="http://hnsmall.com/">홈엔쇼핑</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="https://jkuss.com/">제이커스</a></li>
+                    <li><a href="https://www.sdmall.com/">스윔닥터몰</a></li>
+                    <li><a href="http://gapr.co.kr/">가디자인-명함스티커</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">게임</a>
+                <ul>
+                    <li class="has-submenu open-nested-left"><a href="https://poe.game.daum.net/">패스오브엑자일</a>
+                        <ul>
+                            <li><a href="https://cafe.naver.com/poekorea">POE코랴카페</a></li>
+                            <li><a href="https://poedb.tw/kr/">POEDB</a></li>
+                            <li><a href="http://poe.inven.co.kr/">POE인벤</a></li>
+                            <li><a href="https://game.daum.net/security/index.daum">POE보안센터</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu open-nested-left"><a href="#">디아블로's</a>
+                        <ul>
+                            <li><a href="http://www.chaoscube.co.kr/">카오스큐브</a></li>
+                            <li><a href="http://hdoc79.tistory.com/38">호라드릭작업표</a></li>
+                            <li><a href="http://tradia.me/diablo2/download/311020">트레디아</a></li>
+                            <li><a href="http://www.pvpgn.pl/d2gs/">D2GS</a></li>
+                            <li><a href="http://sky11.corea.best/">린2스카이</a></li>
+                            <li><a href="http://cafe.daum.net/L2angel1004">린2앤젤</a></li>
+                            <li><a href="http://cafe.daum.net/MASTER4">린2마스터</a></li>
+                            <li><a href="https://sourceforge.net/projects/pvpgn.berlios/files/?source=navbar">프베구축소스</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=WG73XC8LIr0&t=752s">d2ga.net프리섭tcpip</a></li>
+                            <li><a href="https://www.box.com/imba/">날아다녀</a></li>
+                            <li><a href="http://diablo3.inven.co.kr/">디아3인벤</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu open-nested-left"><a href="#">에뮬게임</a>
+                        <ul>
+                            <li><a href="http://cafe.naver.com/emulk">에뮬코리아</a></li>
+                            <li><a href="http://mamev.com">마메V</a></li>
+                            <li><a href="http://cafe.daum.net/dpabffosem7/">에뮬랜드</a></li>
+                            <li><a href="http://www.emulmax.com/">에뮬맥스</a></li>
+                            <li><a href="http://cafe.daum.net/wnfltkfkd016/">에뮬쪼인</a></li>
+                            <li><a href="http://goemul.com/">go에뮬</a></li>
+                            <li><a href="http://mame32plus.tistory.com/">MAME32블로그</a></li>
+                            <li><a href="http://mamedev.org/">MAME</a></li>
+                            <li><a href="http://www.gameplanet.co.kr/">MAME게임플라넷</a></li>
+                            <li><a href="http://www.planetemu.net/roms/mame-roms">MAME롬s</a></li>
+                            <li><a href="http://psndl.net/packages">플스3</a></li>
+                            <li><a href="https://www.gamestorrents.tv/">게임롬토렌트</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://aion.plaync.co.kr/">아이온</a></li>
+                    <li><a href="http://suddenattack.netmarble.net/">서든어택-넷마블</a></li>
+                    <li><a href="http://www.hangame.com/">한게임</a></li>
+                    <li><a href="http://www.mgame.com/">엠게임</a></li>
+                    <li><a href="https://www.blizzard.com/ko-kr/apps/battle.net/desktop">베틀넷</a></li>
+                    <li><a href="http://trade.itembay.com/main">아이템베이</a></li>
+                    <li><a href="https://trade.itemmania.com/">아이템매니아</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">통신</a>
+                <ul>
+                    <li class="has-submenu open-nested-left"><a href="#">통신사</a>
+                        <ul>
+                            <li><a href="https://uplussave.com/">유플러스세이브</a></li>
+                            <li><a href="https://www.annextele.com/">A모바일</a></li>
+                            <li><a href="http://www.kt.com/">KT</a></li>
+                            <li><a href="http://mms.mobile.kt.com/msg_web/msgsend/content/pcMessengerDown.asp">KT무료문자</a></li>
+                            <li><a href="https://mightytext.net/win-desktop-download">Mightytext메신저</a></li>
+                            <li><a href="https://www.pushbullet.com/apps">Pushbullet메신저</a></li>
+                            <li><a href="https://fast.com/ko/#">속도측정</a></li>
+                            <li><a href="http://www.speedtest.net">speedtest속도측정</a></li>
+                            <li><a href="https://www.tmap.co.kr/tmap/map_down/install_sms.do">T-맵</a></li>
+                            <li><a href="http://cs.skbroadband.com/">SK브로드벤드</a></li>
+                            <li><a href="http://www.tworld.co.kr/">T월드</a></li>
+                            <li><a href="http://www.uplus.co.kr/">LG유플러스</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.efm-net.com/">EFM네트웍스</a></li>
+                    <li><a href="http://www.dial070.co.kr/cgi-bin/sms/sms_idx.pl?submenu=11">문자보내기</a></li>
+                    <li><a href="http://miuiraspberry.tistory.com/">안드로이드 한국어판</a></li>
+                    <li><a href="http://www.choicec.net/HTC/Nexus%20one/">안드로이드 루팅자료실</a></li>
+                    <li><a href="http://cafe.naver.com/htc.cafe">HTC안드로이드카페</a></li>
+                    <li><a href="http://cafe.naver.com/androiders/">안드로이더스</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">포탈</a>
+                <ul>
+                    <li class="has-submenu open-nested-left"><a href="#">PC포탈</a>
+                        <ul>
+                            <li><a href="http://www.betanews.net/">베타뉴스</a></li>
+                            <li><a href="http://jsb000.tistory.com/category">홍차의꿈</a></li>
+                            <li><a href="http://windowsforum.kr/">윈도우포럼</a></li>
+                            <li><a href="https://www.microsoft.com/ko-kr/download">MS다운로드센터</a></li>
+                            <li><a href="https://support.microsoft.com/ko-kr/help/15088/windows-create-installation-media">MS-OS다운로드</a></li>
+                            <li><a href="https://www.heidoc.net/joomla/">HEi-OS다운</a></li>
+                            <li><a href="https://files.rg-adguard.net/version/f0bd8307-d897-ef77-dbd6-216fefbe94c5">MS-OS&ALL</a></li>
+                            <li><a href="https://developer.microsoft.com/ko-kr/windows/hardware/windows-assessment-deployment-kit">ADK다운로드</a></li>
+                            <li><a href="http://msdn.microsoft.com/ko-KR/library/hh825420.aspx">ADK가이드</a></li>
+                            <li><a href="http://win10se.cwcodes.net/Compressed/index.php">Win10PE SE다운</a></li>
+                            <li><a href="https://github.com/ChrisRfr/Win10XPE">Win11PE SE다운</a></li>
+                            <li><a href="http://autohotkeykr.sourceforge.net/docs/commands/">오토핫키Kor</a></li>
+                            <li><a href="http://cafe.naver.com/autohotkey/">오토핫키Nav</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://www.dogdrip.com/">도그갤</a></li>
+                    <li><a href="http://www.dcinside.com/">디시인사이드</a></li>
+                    <li><a href="http://web.humoruniv.com/">웃긴대학</a></li>
+                    <li><a href="http://www.todayhumor.co.kr/">오늘의유머</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">택배</a>
+                <ul>
+                    <li><a href="https://www.doortodoor.co.kr/">CJ대한통운</a></li>
+                    <li><a href="http://hanex.hanjin.co.kr/">한진</a></li>
+                    <li><a href="http://www.ilogen.com/">로젠</a></li>
+                    <li><a href="http://www.kdexp.com/">경동</a></li>
+                    <li><a href="http://www.yellowcap.co.kr/">옐로우캡</a></li>
+                    <li><a href="http://www.hlc.co.kr/">롯데</a></li>
+                    <li><a href="http://parcel.epost.go.kr">우체국택배</a></li>
+                    <li><a href="http://www.kgbls.co.kr/">KGB택배</a></li>
+                    <li><a href="http://was.cvsnet.co.kr/">편의점택배</a></li>
+                    <li><a href="http://www.silverquick.kr/">실버퀵지하철택배</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">서비스</a>
+                <ul>
+                    <li class="has-submenu"><a href="#">컴퓨터</a>
+                        <ul>
+                            <li><a href="https://www.samsungsvc.co.kr/download">삼성전자서비스</a></li>
+                            <li><a href="https://www.microsoft.com/ko-kr/p/samsung-update/9nq3hdb99vbf?rtc=1&activetab=pivot:overviewtab">삼성전자자동드라이버</a></li>
+                            <li><a href="http://www.samsung.com/us/support/">삼성전자서비스-US</a></li>
+                            <li><a href="http://local.sec.samsung.com/comLocal/DownloadCenterMain.do?strPath=DownloadCenterMain">구 삼성전자</a></li>
+                            <li><a href="https://www.lgservice.co.kr/download/selectSearchView.do?paramCateCode=1011">LG전자서비스</a></li>
+                            <li><a href="http://www.trigem.co.kr/customer/m1_sub_driver_down.jsp">TG드라이버-A</a></li>
+                            <li><a href="https://support.hp.com/kr-ko/drivers/laptops">HP</a></li>
+                            <li><a href="http://www.compaq.com/">컴팩us</a></li>
+                            <li><a href="http://esupport.sony.com/US/p/select-system.pl?DIRECTOR=DRIVER">SONY-eng</a></li>
+                            <li><a href="http://scs.sony.co.kr/">소니코리아서비스</a></li>
+                            <li><a href="http://support.lenovo.com/ko_KR/">레노버</a></li>
+                            <li><a href="http://www.fujitsu.com/us/support/">후지쯔</a></li>
+                            <li><a href="http://support.toshiba.com/">도시바</a></li>
+                            <li><a href="http://www.monsterlabs.co.kr/src/customer_center/#tbl_cc_download">한성</a></li>
+                            <li><a href="https://www.dell.com/support/home/kr/ko/krdhs1?app=drivers">DELL-코리아</a></li>
+                            <li><a href="https://www.asus.com/kr/support/Download-Center/">ASUS</a></li>
+                            <li><a href="http://www.acer.com/worldwide/">Acer</a></li>
+                            <li><a href="http://www.msi.com/service/download/">MSi-NOTE</a></li>
+                            <li><a href="http://www.jysvc.co.kr/action.asp?module=service&mode=driver&key_cd=down">주연테크</a></li>
+                            <li><a href="http://www.fusionhdtv.co.kr/">디비코-MPiXon</a></li>
+                            <li><a href="http://www.jchyun.com/">제이씨현</a></li>
+                            <li><a href="https://shop.imuz.com/board/list.php?bdId=data">아이뮤즈-stormbook</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">메인보드</a>
+                        <ul>
+                            <li><a href="https://www.asus.com/kr/support/Download-Center/">아수스</a></li>
+                            <li><a href="https://www.gigabyte.com/kr/Motherboard/All-Series">기가바이트</a></li>
+                            <li><a href="http://www.foxconnsupport.com/">폭스콘</a></li>
+                            <li><a href="https://www.msi.com/support">MSi-KOREA</a></li>
+                            <li><a href="https://www.ecs.com.tw/">ECS</a></li>
+                            <li><a href="http://www.asrock.com/">애즈락us</a></li>
+                            <li><a href="http://www.dndcom.co.kr/">디앤디컴</a></li>
+                            <li><a href="http://www.biostar.com.tw/">바이오스타</a></li>
+                            <li><a href="https://www.intel.co.kr/content/www/kr/ko/download-center/home.html">인텔</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">그래픽카드</a>
+                        <ul>
+                            <li><a href="https://www.nvidia.com/ko-kr/geforce/drivers/">앤비디아</a></li>
+                            <li><a href="https://support.amd.com/ko-kr/download">AMD-ATi</a></li>
+                            <li><a href="https://www.intel.com/content/www/us/en/support/detect.html">인텔</a></li>
+                            <li><a href="http://www.s3graphics.com/">S3그래픽스</a></li>
+                            <li><a href="http://w3.sis.com/download/">SiS</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">프린터</a>
+                        <ul>
+                            <li><a href="https://www.samsungsvc.co.kr/download">삼성</a></li>
+                            <li><a href="https://support.hp.com/kr-ko/drivers/printers">HP프린터</a></li>
+                            <li><a href="https://svc.kr.canon/solution/solutionList">캐논kor</a></li>
+                            <li><a href="https://kr.printermanual.net/">캐논&삼성</a></li>
+                            <li><a href="http://ugp01.c-ij.com/ij/webmanual/WebPortal/PTL/ptl-select.html?lng=ko&type=setup">캐논kor검색</a></li>
+                            <li><a href="https://support-fb.fujifilm.com/setupSupport.do?cid=6&ctry_code=KR&lang_code=ko">후지제록스</a></li>
+                            <li><a href="http://www.kyoceradocumentsolutions.co.kr/support-download-2/download-center/">쿄세라</a></li>
+                            <li><a href="https://www.biz.konicaminolta.com/download/driver.html#mainContents/">코니카미놀타</a></li>
+                            <li><a href="http://www.sindoh.com/downcenter/dc_list.do?dctp=001">신도리코</a></li>
+                            <li><a href="http://www.epson.co.kr/Helpdesk/Download/download_main.ekl">엡손</a></li>
+                            <li><a href="https://www.brother-korea.com/ko-kr/support/products">브라더</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">오디오&미디어</a>
+                        <ul>
+                            <li><a href="http://www.htomega.com/">클라로CLARO</a></li>
+                            <li><a href="http://www.realtek.com.tw/downloads/">리얼텍</a></li>
+                            <li><a href="http://www.fusionhdtv.net/kor/">FusionTV</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu"><a href="#">모든 드라이버</a>
+                        <ul>
+                            <li><a href="http://www.driverscape.com/">드라이버s</a></li>
+                            <li><a href="https://www.drvhub.net/laptops/">드라이버Hub</a></li>
+                            <li><a href="http://www.sdi-tool.org/">Snappy드라이버ALL</a></li>
+                            <li><a href="http://entop.tistory.com/">드라이버zone</a></li>
+                            <li><a href="http://www.asrgo.com/DRIVER">리페어드라이버</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu open-nested-left"><a href="#">보안</a>
+                        <ul>
+                            <li><a href="http://www.ahnlab.com/">V3-안랩</a></li>
+                            <li><a href="http://fx.hauri.net/CLIENT/LiveSuite/livecall/kor/livecall.html">하우리</a></li>
+                            <li><a href="http://www.avgkorea.com/">AVG코리아</a></li>
+                            <li><a href="http://alyac.altools.co.kr/">알약</a></li>
+                            <li><a href="http://tools.naver.com/service/vaccine">네이버백신</a></li>
+                            <li><a href="http://cafe.naver.com/malzero/94376">종합백신카페</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://cafe.naver.com/ps3fix.cafe">노트북수리</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">자료실</a>
+                <ul>
+                    <li><a href="https://www.snappy-driver-installer.org/download/">Snappy드라이버팩</a></li>
+                    <li class="has-submenu open-nested-left"><a href="#">포탈자료실</a>
+                        <ul>
+                            <li><a href="http://pds.dreamx.com/">하나포스PDS</a></li>
+                            <li><a href="http://file.naver.com/">네이버PDS</a></li>
+                        </ul>
+                    </li>
+                    <li class="has-submenu open-nested-left"><a href="#">유료자료실</a>
+                        <ul>
+                            <li><a href="http://file.naver.com/">네이버PDS</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="http://cineaste.co.kr/bbs/board.php?bo_table=memo">시네스트-자막</a></li>
+                    <li><a href="http://gom.gomtv.com/jmdb/">곰-자막</a></li>
+                    <li><a href="http://code.google.com/p/grub4dos-chenall/downloads/list">Grub4DOS</a></li>
+                    <li><a href="http://www.iconfinder.com/">아이콘Finder</a></li>
+                    <li><a href="http://www.f2ko.de/apps/ob2e/">CMD2EXE</a></li>
+                    <li><a href="https://www.teamviewer.com/ko/download/previous-versions/">팀뷰어OLD</a></li>
+                    <li><a href="https://www.teamviewer.com/ko/download/windows/">팀뷰어OS별</a></li>
+                    <li><a href="https://office.naver.com/">네이버오피스</a></li>
+                    <li><a href="http://www.hancom.com/cs_center/csDownload.do">한컴업데이트</a></li>
+                    <li><a href="https://creative.adobe.com/ko/products/download/creative-cloud">어도비클라우드</a></li>
+                    <li><a href="https://prodesigntools.com/adobe-cc-2019-direct-download-links.html">어도비ALL-다운로드</a></li>
+                    <li><a href="https://support.broadcom.com/group/ecx/free-downloads">VMWare</a></li>
+                    <li><a href="https://www.virtualbox.org/wiki/Downloads">VBox</a></li>
+                </ul>
+            </li>
+            <li class="has-submenu"><a href="#">게시판</a>
+                <ul>
+                    <li><a href="http://tgxp.iptime.org/xe/tip">TG팁&테크</a></li>
+                    <li><a href="https://www.evernote.com">에버노트</a></li>
+                    <li><a href="https://docs.google.com/spreadsheets/">스프레드시트</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    
+<footer class="footer">
+    <div class="quick-links">
+<a class="color-2" href="https://www.youtube.com/watch?v=DcvvWjExea4" target="_blank">120FPSTest</a>
+        <a class="color-2" 
+<a class="color-2" href="https://vidssave.com/ko/home" target="_blank">동영상DN</a>
+        <a class="color-2" 
+        <a class="color-2" href="https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe" target="_blank">구글DRV</a>
+        <a class="color-2" href="http://211.221.219.148/login.htm" target="_blank">벤처빌주차관리</a>
+        <a class="color-2" href="http://tgxp.iptime.org:8080/drivers/" target="_blank">드라이버</a>
+        <a class="color-2" href="http://tgxp.iptime.org:8080/up/" target="_blank">UP로드</a>
+
+        <a class="color-4" href="https://www.google.com/intl/ko_kr/chrome/" target="_blank">크롬</a>
+        <a class="color-4" href="http://tgxp.iptime.org:8080/programs/Chrome_old.msi" target="_blank">크롬-구형</a>
+        <a class="color-4" href="https://installer-whale.pstatic.net/downloads/installers/WhaleSetup.exe" target="_blank">웨일</a>
+        <a class="color-4" href="https://support.microsoft.com/ko-kr/help/18520/download-internet-explorer-11-offline-installer" target="_blank">앳지</a>
+        <a class="color-5" href="http://tgxp.iptime.org:8080/programs/OPERA.exe" target="_blank">오페라PTB</a>
+        <a class="color-4" href="https://www.firefox.com/ko/thanks/" target="_blank">파이어폭스</a>
+
+        <a class="color-3" href="https://app-pc.kakaocdn.net/talk/win32/x64/KakaoTalk_Setup.exe" target="_blank">카톡</a>
+        <a class="color-3" href="https://band.us/cs/notice/1301" target="_blank">밴드</a>
+        <a class="color-3" href="https://us04web.zoom.us/" target="_blank">줌 화상회의</a>
+        <a class="color-3" href="https://us04web.zoom.us/client/latest/ZoomInstaller.exe" target="_blank">줌 화상회의Setup</a>
+
+        <a class="color-4" href="http://tgxp.iptime.org:8080/programs/AiDA64.exe" target="_blank">AiDA64</a>
+        <a class="color-4" href="http://advert.estsoft.com/?event=200803279358186" target="_blank">알툴바</a>
+        <a class="color-4" href="https://www.altools.co.kr/" target="_blank">알툴즈</a>
+        <a class="color-4" href="http://tgxp.iptime.org:8080/programs/WinRAR.EXE" target="_blank">RAR</a>
+
+        <a class="color-2" href="https://download.anydesk.com/AnyDesk.exe" target="_blank">애니데스크</a>
+        <a class="color-2" href="https://ulm.aeroadmin.com/AeroAdmin.exe" target="_blank">에어로어드민</a>
+        <a class="color-5" href="https://download.teamviewer.com/download/TeamViewer_Setup.exe" target="_blank">팀뷰어</a>
+        <a class="color-2" href="https://download.anydesk.com/anydesk.dmg" target="_blank">맥용_애니데스크</a>
+        <a class="color-2" href="http://tgxp.iptime.org:8080/programs/fz.bz2" target="_blank">FTP_Mac</a>
+
+        <a class="color-3" href="https://app.gomtv.com/gomrec/GOMRECORDERSETUP.EXE" target="_blank">곰레코더</a>
+        <a class="color-3" href="https://app.gomtv.com/gom/GOMPLAYERSETUP.EXE" target="_blank">곰플레이어</a>
+        <a class="color-3" href="https://t1.kakaocdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup.exe" target="_blank">팟플레이어32</a>
+        <a class="color-3" href="https://t1.kakaocdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe" target="_blank">팟플레이어64</a>
+        <a class="color-3" href="https://update.kmpmedia.net/player/download/kmp32/ko_KR" target="_blank">KM플레이어64</a>
+        <a class="color-3" href="https://www.google.co.jp/ime/" target="_parent">구글일본어IME</a>
+
+        <a class="color-1" href="https://get.adobe.com/kr/reader/otherversions/" target="_blank">어도비리더DC</a>
+        <a class="color-5" href="https://www.easyuefi.com/backup-software/backup-suite-free.html" target="_blank">하드마이그레이션-무료</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/AOMEI.exe" target="_blank">파티션AOMEI</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/PS.exe" target="_blank">포토스케이프</a>
+        <a class="color-1" href="http://x.photoscape.org/" target="_blank">포토스케이프X</a>
+        <a class="color-4" href="https://apps.microsoft.com/detail/9nmpj99vjbwv?hl=ko-kr&gl=US" target="_blank">휴대폰과 연결</a>
+
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/cpuz.exe" target="_blank">CPUZ</a>
+        <a class="color-1" href="https://malzero.xyz/download" target="_blank">MZK</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/RSimageX.EXE" target="_blank">RS-iMAGEX</a>
+        <a class="color-4" href="http://tgxp.iptime.org:8080/programs/tc.exe" target="_blank">TC</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/UiSO.EXE" target="_blank">U-iSO</a>
+        <a class="color-1" href="https://www.fosshub.com/qBittorrent.html" target="_blank">Q토렌트</a>
+        <a class="color-5" href="http://www.utorrent.com/intl/en/downloads/complete/track/stable/os/windows" target="_blank">u토렌트</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/utorrent.dmg" target="_blank">u토렌트 Mac</a>
+        <a class="color-1" href="https://v3litecontents.ahnlab.com/v3lite/" target="_blank">V3</a>
+        <a class="color-1" href="https://obank.kbstar.com/quics?page=C040531" target="_blank">AnLabTrans보안프로그램</a>
+        <a class="color-1" href="https://www.microsoft.com/ko-kr/download/details.aspx?id=48145" target="_blank">VC2015</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/OP.EXE" target="_blank">연결프로그램등록</a>
+        <a class="color-1" href="https://www.java.com/ko/" target="_parent">자바32비트</a>
+        <a class="color-5" href="https://java.com/ko/download/windows-64bit.jsp" target="_parent">자바64비트</a>
+        <a class="color-1" href="https://www.google.com/intl/ko_ALL/earth/about/versions/download-thank-you/?usagestats=0" target="_blank">구글어스프로</a>
+        <a class="color-1" href="http://tgxp.iptime.org:8080/programs/NP.EXE" target="_blank">넷드라이브</a>
+        <a class="color-1" href="https://store.rg-adguard.net/" target="_parent">스토어 앱다운 업데이트</a>
+
     </div>
-
-    <!-- 비밀번호 설정 파일을 먼저 로드합니다. -->
-    <script src="config.js"></script>
-
-    <script>
-        const passwordInput = document.getElementById('password-input');
-        const loginButton = document.getElementById('login-button');
-        const errorMessage = document.getElementById('error-message');
-
-        function handleLogin() {
-            // config.js에 정의된 비밀번호와 비교
-            if (passwordInput.value === window.APP_CONFIG.password) {
-                window.location.href = 'main.html'; // 성공 시 메인 페이지로 이동
-            } else {
-                errorMessage.textContent = '비밀번호가 일치하지 않습니다.';
-                passwordInput.value = '';
-                passwordInput.focus();
-            }
-        }
-
-        loginButton.addEventListener('click', handleLogin);
-
-        // Enter 키를 눌러도 로그인이 되도록 설정
-        passwordInput.addEventListener('keyup', (event) => {
-            errorMessage.textContent = ''; // 에러 메시지 초기화
-            if (event.key === 'Enter') {
-                handleLogin();
-            }
-        });
-    </script>
+    <p class="contact-info">TG삼보컴퓨터 분당점Copyrightⓒ 2003 Trigem Bundang Corp,
+hesproaz@naver.com. All rights reserved.TEL:031-718-1180</p>
+</footer>
 
 </body>
 </html>
